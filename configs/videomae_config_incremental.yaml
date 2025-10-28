@@ -1,0 +1,159 @@
+# VideoMAE v2 設定ファイル - 増分学習用
+# 既存モデルに新しいデータを追加学習する際の設定
+
+model:
+  # 使用するモデル名（Hugging Face Hub）
+  name: "MCG-NJU/videomae-base-finetuned-kinetics"
+
+  # クラス数（データセットに応じて変更）
+  num_labels: 8 # 8クラス対応
+
+  # 1クリップあたりのフレーム数
+  num_frames: 16
+
+  # 入力画像サイズ
+  image_size: 224
+
+  # アテンションヘッド数
+  attention_heads: 12
+
+  # 隠れ層の次元数
+  hidden_size: 768
+
+data:
+  # データセットのルートパス
+  dataset_path: "data/training_dataset"
+
+  # 各分割のCSVファイル名
+  train_csv: "train.csv"
+  val_csv: "val.csv"
+  test_csv: "test.csv"
+
+  # クラス名リストファイル
+  class_names: "class_names.txt"
+
+  # データ拡張設定
+  augmentation:
+    horizontal_flip: 0.5
+    color_jitter: 0.8
+    random_crop: true
+    random_scale: [0.6, 1.2]
+
+training:
+  # バッチサイズ
+  batch_size: 8
+
+  # エポック数 - 増分学習では少なめに
+  num_epochs: 5
+
+  # 学習率 - 増分学習ではかなり低めに設定
+  learning_rate: 1.0e-5 # 既存: 5e-5 → 増分: 1e-5
+
+  # 重み減衰
+  weight_decay: 0.05
+
+  # ウォームアップ率 - 短めに
+  warmup_ratio: 0.05
+
+  # Gradient Accumulation Steps
+  gradient_accumulation_steps: 2
+
+  # 混合精度学習（fp16）
+  fp16: true
+
+  # チェックポイント保存間隔
+  save_steps: 50
+
+  # 評価間隔
+  eval_steps: 50
+
+  # ログ出力間隔
+  logging_steps: 50
+
+  # 最良モデルのみ保存
+  save_total_limit: 3
+
+  # 最良モデルの指標
+  metric_for_best_model: "accuracy"
+
+  # 最良モデルの比較方法
+  greater_is_better: true
+
+  # Early Stopping
+  early_stopping_patience: 3
+  early_stopping_threshold: 0.005
+
+  # 学習率スケジューラー
+  lr_scheduler_type: "cosine"
+
+  # オプティマイザー
+  optimizer: "adamw"
+
+  # Gradient Clipping
+  max_grad_norm: 0.5
+
+inference:
+  # 推論時のバッチサイズ
+  batch_size: 16
+
+  # DataLoaderのワーカー数
+  num_workers: 4
+
+  # 信頼度の閾値
+  confidence_threshold: 0.5
+
+  # Top-K予測
+  top_k: 1
+
+  # デバイス（cuda/cpu）
+  device: "cuda"
+
+  # FP16推論
+  fp16: true
+
+# TensorBoard設定
+tensorboard:
+  log_dir: "runs"
+  log_interval: 100
+
+# シード値（再現性のため）
+seed: 42
+
+# その他の設定
+misc:
+  # 進捗バーを表示
+  show_progress: true
+
+  # 詳細ログを出力
+  verbose: true
+
+  # キャッシュディレクトリ
+  cache_dir: ".cache"
+# ===== 増分学習のポイント =====
+#
+# 📊 通常学習 vs 増分学習の比較:
+#
+# | パラメータ      | 通常学習    | 増分学習 (この設定) |
+# |----------------|-----------|-------------------|
+# | Learning Rate  | 5e-5      | 1e-5 ✅           |
+# | Epochs         | 8         | 5 ✅              |
+# | Warmup Ratio   | 0.1       | 0.05 ✅           |
+#
+# 💡 増分学習の考え方:
+# 1. 学習率を低く（1e-5）→ 既存の知識を保持しつつ微調整
+# 2. エポック数を少なく（5）→ 過学習を防ぐ
+# 3. ウォームアップを短く（0.05）→ すでに学習済みなので
+#
+# 🎯 使用方法:
+#
+# # 既存モデルから継続学習
+# uv run python scripts/train_videomae.py \
+#   --config configs/videomae_config_incremental.yaml \
+#   --output_dir models/videomae_gesture_v2 \
+#   --resume_from_checkpoint models/videomae_gesture/checkpoint-50
+#
+# ⚠️ 注意点:
+# - 必ず --resume_from_checkpoint でベストモデルを指定
+# - 新旧データが混在するため、データリークに注意
+# - 評価は新規データのみで行うことを推奨
+

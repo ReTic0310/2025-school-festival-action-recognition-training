@@ -1,0 +1,195 @@
+# VideoMAE v2 設定ファイル - Fine-Tuning最適化版（9クラス対応）
+# 実撮影+生成動画での学習に最適化、過学習も防止
+
+model:
+  # 使用するモデル名（Hugging Face Hub）
+  name: "MCG-NJU/videomae-base-finetuned-kinetics"
+
+  # クラス数（9クラス：backward, forward, down, up, left, right, grab, release, none）
+  num_labels: 9
+
+  # 1クリップあたりのフレーム数
+  num_frames: 16
+
+  # 入力画像サイズ
+  image_size: 224
+
+  # アテンションヘッド数
+  attention_heads: 12
+
+  # 隠れ層の次元数
+  hidden_size: 768
+
+data:
+  # データセットのルートパス
+  dataset_path: "data/training_dataset_unified_9classes"
+
+  # 各分割のCSVファイル名
+  train_csv: "train.csv"
+  val_csv: "val.csv"
+  test_csv: "test.csv"
+
+  # クラス名リストファイル
+  class_names: "class_names.txt"
+
+  # データ拡張設定 - バランス重視
+  augmentation:
+    horizontal_flip: 0.5 # 左右反転（50%）
+    color_jitter: 0.8 # 色の変動
+    random_crop: true # ランダムクロップ
+    random_scale: [0.6, 1.2] # スケール範囲
+    temporal_shift: true # 時間的ランダムシフト
+    temporal_shift_ratio: 0.3 # 動画の30%範囲でシフト
+
+training:
+  # バッチサイズ - Fine-Tuningに適切
+  batch_size: 8
+
+  # エポック数 - FTでは適度に
+  num_epochs: 10
+
+  # 学習率 - Fine-Tuning範囲
+  learning_rate: 5.0e-5
+
+  # 重み減衰 - 過学習防止（やや強め）
+  weight_decay: 0.08
+
+  # ウォームアップ率
+  warmup_ratio: 0.05
+
+  # Gradient Accumulation Steps
+  gradient_accumulation_steps: 2
+
+  # 混合精度学習（fp16）
+  fp16: true
+
+  # チェックポイント保存間隔
+  save_steps: 50
+
+  # 評価間隔
+  eval_steps: 50
+
+  # ログ出力間隔
+  logging_steps: 50
+
+  # 最良モデルのみ保存
+  save_total_limit: 3
+
+  # 最良モデルの指標
+  metric_for_best_model: "accuracy"
+
+  # 最良モデルの比較方法
+  greater_is_better: true
+
+  # Early Stopping - バランス重視
+  early_stopping_patience: 4
+  early_stopping_threshold: 0.005
+
+  # 学習率スケジューラー
+  lr_scheduler_type: "cosine"
+
+  # オプティマイザー
+  optimizer: "adamw"
+
+  # Gradient Clipping
+  max_grad_norm: 0.5
+
+  # ラベルスムージング - 過学習防止
+  label_smoothing_factor: 0.1
+
+  # Dropout - 適度に
+  hidden_dropout_prob: 0.2
+  attention_probs_dropout_prob: 0.2
+
+inference:
+  # 推論時のバッチサイズ
+  batch_size: 16
+
+  # DataLoaderのワーカー数
+  num_workers: 4
+
+  # 信頼度の閾値
+  confidence_threshold: 0.5
+
+  # Top-K予測
+  top_k: 1
+
+  # デバイス（cuda/cpu）
+  device: "cuda"
+
+  # FP16推論
+  fp16: true
+
+# TensorBoard設定
+tensorboard:
+  log_dir: "runs"
+  log_interval: 100
+
+# シード値（再現性のため）
+seed: 42
+
+# その他の設定
+misc:
+  # 進捗バーを表示
+  show_progress: true
+
+  # 詳細ログを出力
+  verbose: true
+
+  # キャッシュディレクトリ
+  cache_dir: ".cache"
+# ===== 9クラス Fine-Tuning設定のポイント =====
+#
+# 🎯 目標: 高精度（95%程度）＋健全な汎化性能
+#
+# 📊 8クラス vs 9クラスの比較:
+#
+# | パラメータ           | 8クラス | 9クラス（この設定） |
+# |---------------------|---------|-------------------|
+# | num_labels          | 8       | 9 ✅              |
+# | 学習の難易度         | 中      | 中〜高            |
+# | 推奨エポック数       | 8-10    | 10                |
+# | データ数            | 2685    | 2995 ✅           |
+#
+# 🔧 Fine-Tuning最適化:
+# 1. 学習率: 5e-5（Fine-Tuningの標準）
+# 2. エポック数: 10（十分な学習）
+# 3. バッチサイズ: 8（安定した学習）
+# 4. データ拡張: 積極的（時間的シフト含む）
+#
+# 🛡️ 過学習防止策:
+# 1. Weight decay: 0.08（やや強め）
+# 2. Label smoothing: 0.1（過信頼防止）
+# 3. Dropout: 0.2（適度）
+# 4. Early stopping: patience=4（バランス）
+# 5. テストセット: 25%（696サンプル、大きめ）
+#
+# 💡 9クラス目「none」の特徴:
+# - 実撮影のみ149サンプル（生成動画なし）
+# - 他のクラスより少ない
+# - ジェスチャーなしの状態を表現
+#
+# 📈 期待される精度:
+# - 訓練: 92-97%
+# - 検証: 90-95%
+# - テスト: 90-95%
+# - Train/Valギャップ: < 5%
+#
+# ⚠️ 注意点:
+# 1. 「none」クラスはデータが少ない
+# 2. クラス不均衡に注意（必要なら重み付け）
+# 3. 過学習の兆候があればweight_decayを0.1に
+# 4. 精度が低すぎる場合はdropoutを0.1に
+#
+# 🔄 調整ガイド:
+#
+# もし精度が低い（< 85%）:
+#   - weight_decay: 0.05 に下げる
+#   - dropout: 0.1 に下げる
+#   - num_epochs: 12 に増やす
+#
+# もし過学習（Train 98% / Val 85%）:
+#   - weight_decay: 0.12 に上げる
+#   - label_smoothing: 0.15 に上げる
+#   - dropout: 0.3 に上げる
+

@@ -1,0 +1,219 @@
+# ===================================================================
+# VideoMAE v2 プロジェクト用 .gitignore
+# ===================================================================
+
+# ======================
+# Python関連
+# ======================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ======================
+# 仮想環境
+# ======================
+.venv/
+venv/
+ENV/
+env/
+.virtualenv/
+
+# ======================
+# IDE とエディタ
+# ======================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# ======================
+# Jupyter Notebook
+# ======================
+.ipynb_checkpoints
+*.ipynb
+
+# ======================
+# 動画ファイル（重要！）
+# ======================
+# 全ての動画ファイルを除外
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.flv
+*.wmv
+*.webm
+*.m4v
+
+# ======================
+# データディレクトリ
+# ======================
+# 実撮影動画（annotations.csvは含める）
+data/training_videos/*.mp4
+data/training_videos/*.avi
+data/training_videos/*.mov
+data/training_videos/**/*.mp4
+data/training_videos/**/*.avi
+data/training_videos/**/*.mov
+
+# 生成動画（すべて除外）
+data/generated_videos/
+data/copy/
+
+# 入力動画
+data/input_videos/
+
+# クリップ動画
+data/training_dataset/clips/
+data/training_dataset_*/clips/
+
+# 古いバックアップデータセット
+data/training_dataset_old_backup/
+data/training_dataset_old_8classes/
+data/*_broken_labels/
+data/*_backup/
+
+# CSVファイルは基本除外だが、重要な設定ファイルは含める
+data/**/*.csv
+# ただし、以下は含める（次の行で!で除外を解除）
+!data/training_videos/annotations.csv
+
+# ======================
+# モデルとチェックポイント
+# ======================
+# 学習済みモデル（全て除外 - 別途バックアップ管理）
+models/
+*.pth
+*.pt
+*.safetensors
+*.bin
+*.ckpt
+*.h5
+*.pkl
+*.pickle
+
+# ======================
+# 結果とログ
+# ======================
+# 評価結果（ディレクトリごと除外）
+results/
+
+# モデルの学習結果JSONファイル（個別除外）
+models/**/all_results.json
+models/**/train_results.json
+models/**/eval_results.json
+models/**/trainer_state.json
+models/**/training_args.bin
+
+# ログファイル
+logs/
+*.log
+nohup.out
+
+# TensorBoard
+runs/
+events.out.tfevents.*
+
+# ======================
+# キャッシュ
+# ======================
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Hugging Face キャッシュ
+.huggingface/
+transformers_cache/
+
+# ======================
+# テスト関連
+# ======================
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# ======================
+# パッケージマネージャー
+# ======================
+# Python
+# uv.lock は再現性のために含める（コメントアウト）
+
+# Node.js（もし使っている場合）
+node_modules/
+# package-lock.jsonも再現性のために含める場合はコメントアウト
+
+# ======================
+# 環境変数とシークレット
+# ======================
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+secrets.yaml
+credentials.json
+
+# ======================
+# OS関連
+# ======================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+.Trash-*/
+.directory
+
+# ======================
+# 一時ファイル
+# ======================
+*.bak
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.*.swp
+.*.swo
+
+# ======================
+# Git関連
+# ======================
+*.orig
+*.rej
+.git/
+.gitattributes.bak
+
+# ======================
+# プロジェクト固有
+# ======================
+# K-Fold CV結果
+models/kfold_cv/
+
+# デモ出力
+results/demo_output.mp4
+
+# 壊れたラベルのバックアップ
+*_broken_labels/

@@ -1,0 +1,143 @@
+# VideoMAE v2 設定ファイル - 過学習対策版
+# このファイルは過学習を防ぐための設定を強化しています
+
+model:
+  # 使用するモデル名（Hugging Face Hub）
+  name: "MCG-NJU/videomae-base-finetuned-kinetics"
+
+  # クラス数（データセットに応じて変更）
+  num_labels: 4
+
+  # 1クリップあたりのフレーム数
+  num_frames: 16
+
+  # 入力画像サイズ
+  image_size: 224
+
+  # アテンションヘッド数
+  attention_heads: 12
+
+  # 隠れ層の次元数
+  hidden_size: 768
+
+data:
+  # データセットのルートパス
+  dataset_path: "data/training_dataset"
+
+  # 各分割のCSVファイル名
+  train_csv: "train.csv"
+  val_csv: "val.csv"
+  test_csv: "test.csv"
+
+  # クラス名リストファイル
+  class_names: "class_names.txt"
+
+  # データ拡張設定 - 強化版
+  augmentation:
+    horizontal_flip: 0.5 # 左右反転（50%の確率）
+    color_jitter: 0.8 # 色の変動を増加（0.4 → 0.8）
+    random_crop: true # ランダムクロップ
+    random_scale: [0.6, 1.2] # スケール範囲を拡大（0.8-1.0 → 0.6-1.2）
+    # 注意: rotation_range, brightness_range は実装が必要
+
+training:
+  # バッチサイズ（GPUメモリに応じて調整）
+  batch_size: 8
+
+  # エポック数 - やや多めに設定（Early Stoppingで自動停止）
+  num_epochs: 3
+
+  # 学習率 - やや低めに設定（過学習を抑制）
+  learning_rate: 5.0e-5 # 1.0e-4 → 5.0e-5 に減少
+
+  # 重み減衰 - 強化（過学習を抑制）
+  weight_decay: 0.05 # 0.01 → 0.05 に増加
+
+  # ウォームアップ率
+  warmup_ratio: 0.1
+
+  # Gradient Accumulation Steps
+  gradient_accumulation_steps: 2
+
+  # 混合精度学習（fp16）
+  fp16: true
+
+  # チェックポイント保存間隔
+  save_steps: 50
+
+  # 評価間隔
+  eval_steps: 50
+
+  # ログ出力間隔
+  logging_steps: 50
+
+  # 最良モデルのみ保存
+  save_total_limit: 3
+
+  # 最良モデルの指標
+  metric_for_best_model: "accuracy"
+
+  # 最良モデルの比較方法
+  greater_is_better: true
+
+  # Early Stopping - より厳しく
+  early_stopping_patience: 5 # 3 → 5 に増加（より慎重に）
+  early_stopping_threshold: 0.005 # 0.01 → 0.005 に減少（小さな改善も検出）
+
+  # 学習率スケジューラー
+  lr_scheduler_type: "cosine"
+
+  # オプティマイザー
+  optimizer: "adamw"
+
+  # Gradient Clipping - より厳しく
+  max_grad_norm: 0.5 # 1.0 → 0.5 に減少
+
+inference:
+  # 推論時のバッチサイズ
+  batch_size: 16
+
+  # DataLoaderのワーカー数
+  num_workers: 4
+
+  # 信頼度の閾値
+  confidence_threshold: 0.5
+
+  # Top-K予測
+  top_k: 1
+
+  # デバイス（cuda/cpu）
+  device: "cuda"
+
+  # FP16推論
+  fp16: true
+
+# TensorBoard設定
+tensorboard:
+  log_dir: "runs"
+  log_interval: 100
+
+# シード値（再現性のため）
+seed: 42
+
+# その他の設定
+misc:
+  # 進捗バーを表示
+  show_progress: true
+
+  # 詳細ログを出力
+  verbose: true
+
+  # キャッシュディレクトリ
+  cache_dir: ".cache"
+# ===== 過学習対策のポイント =====
+# 1. データ拡張を強化: color_jitter, random_scale の範囲を拡大
+# 2. 正則化を強化: weight_decay を 0.05 に増加
+# 3. 学習率を低下: 5.0e-5 に減少
+# 4. Gradient Clipping を厳しく: 0.5 に減少
+# 5. Early Stopping を慎重に: patience を 5 に増加
+#
+# ⚠️ 注意: これらの設定でも、データセットの根本的な問題
+#    （同一環境での撮影、少ないサンプル数）は解決できません。
+#    最も効果的な対策は、多様な環境でのデータ収集です。
+

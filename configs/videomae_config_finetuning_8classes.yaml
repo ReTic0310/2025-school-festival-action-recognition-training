@@ -1,0 +1,159 @@
+# VideoMAE v2 設定ファイル - Fine-Tuning最適化版（8クラス対応）
+# 生成動画での学習に最適化された設定
+
+model:
+  # 使用するモデル名（Hugging Face Hub）
+  name: "MCG-NJU/videomae-base-finetuned-kinetics"
+
+  # クラス数（8クラス：backward, forward, down, up, left, right, grab, release）
+  num_labels: 8
+
+  # 1クリップあたりのフレーム数
+  num_frames: 16
+
+  # 入力画像サイズ
+  image_size: 224
+
+  # アテンションヘッド数
+  attention_heads: 12
+
+  # 隠れ層の次元数
+  hidden_size: 768
+
+data:
+  # データセットのルートパス
+  dataset_path: "data/training_dataset_generated"
+
+  # 各分割のCSVファイル名
+  train_csv: "train.csv"
+  val_csv: "val.csv"
+  test_csv: "test.csv"
+
+  # クラス名リストファイル
+  class_names: "class_names.txt"
+
+  # データ拡張設定 - Fine-Tuningでは積極的に使用！
+  augmentation:
+    horizontal_flip: 0.5 # 左右反転（50%の確率）
+    color_jitter: 0.8 # 色の変動を大きく（Fine-Tuningでは重要）
+    random_crop: true # ランダムクロップ
+    random_scale: [0.6, 1.2] # スケール範囲を拡大（視覚的多様性）
+
+training:
+  # バッチサイズ - Fine-Tuningでは小〜中（8〜32）
+  batch_size: 8 # 適切（GPUメモリに応じて16や32も可）
+
+  # エポック数 - Fine-Tuningでは短め（2〜10）
+  num_epochs: 8 # 3 → 8 に変更（適切な範囲）
+
+  # 学習率 - Fine-Tuningではかなり小さい（1e-5〜1e-4）
+  learning_rate: 5.0e-5 # ✅ Fine-Tuningの範囲内（適切）
+
+  # 重み減衰 - Fine-Tuningでは少し強めでもOK
+  weight_decay: 0.05 # ✅ 強め（Fine-Tuningに適切）
+
+  # ウォームアップ率 - Fine-Tuningでは短めに
+  warmup_ratio: 0.05 # 0.1 → 0.05 に減少（Fine-Tuningでは短めに）
+
+  # Gradient Accumulation Steps
+  gradient_accumulation_steps: 2
+
+  # 混合精度学習（fp16）
+  fp16: true
+
+  # チェックポイント保存間隔
+  save_steps: 50
+
+  # 評価間隔 - 短めに設定して頻繁にチェック
+  eval_steps: 50
+
+  # ログ出力間隔
+  logging_steps: 50
+
+  # 最良モデルのみ保存
+  save_total_limit: 3
+
+  # 最良モデルの指標
+  metric_for_best_model: "accuracy"
+
+  # 最良モデルの比較方法
+  greater_is_better: true
+
+  # Early Stopping - Fine-Tuningでは早めに停止
+  early_stopping_patience: 3 # 5 → 3 に減少（早めに停止）
+  early_stopping_threshold: 0.005 # 小さな改善も検出
+
+  # 学習率スケジューラー - Fine-Tuningではlinearも選択肢
+  lr_scheduler_type: "cosine" # cosine or linear
+
+  # オプティマイザー
+  optimizer: "adamw"
+
+  # Gradient Clipping - Fine-Tuningでは厳しめ
+  max_grad_norm: 0.5 # ✅ Fine-Tuningに適切
+
+inference:
+  # 推論時のバッチサイズ
+  batch_size: 16
+
+  # DataLoaderのワーカー数
+  num_workers: 4
+
+  # 信頼度の閾値
+  confidence_threshold: 0.5
+
+  # Top-K予測
+  top_k: 1
+
+  # デバイス（cuda/cpu）
+  device: "cuda"
+
+  # FP16推論
+  fp16: true
+
+# TensorBoard設定
+tensorboard:
+  log_dir: "runs"
+  log_interval: 100
+
+# シード値（再現性のため）
+seed: 42
+
+# その他の設定
+misc:
+  # 進捗バーを表示
+  show_progress: true
+
+  # 詳細ログを出力
+  verbose: true
+
+  # キャッシュディレクトリ
+  cache_dir: ".cache"
+# ===== 8クラス学習のポイント =====
+#
+# 📊 4クラス vs 8クラスの比較:
+#
+# | パラメータ           | 4クラス | 8クラス（この設定） |
+# |---------------------|---------|-------------------|
+# | num_labels          | 4       | 8 ✅              |
+# | 学習の難易度         | 低い    | 高い              |
+# | 推奨エポック数       | 5-8     | 8-10              |
+# | 推奨データ数/クラス  | 50+     | 100+              |
+#
+# ✅ この設定は8クラスのFine-Tuningに最適化されています
+#
+# 💡 調整のポイント:
+# 1. クラス数が多いため、エポック数は8（十分な学習）
+# 2. データ拡張を積極使用（各クラス約250サンプル）
+# 3. Early Stoppingを厳しく（過学習防止）
+# 4. 学習率は低め（5e-5）で安定した学習
+#
+# 📈 期待される精度:
+# - 生成動画のみ: 80-90%（健全な範囲）
+# - 実撮影+生成: 85-95%（より高精度）
+#
+# ⚠️ 注意点:
+# - 8クラスは4クラスより難しい
+# - クラス間の類似度が高い場合は精度が下がる可能性
+# - 各クラスのデータバランスを確認すること
+

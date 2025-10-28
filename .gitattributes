@@ -1,0 +1,85 @@
+# ===================================================================
+# VideoMAE v2 プロジェクト用 .gitattributes
+# ===================================================================
+
+# 自動検出を無効化
+* text=auto
+
+# Python ファイル
+*.py text eol=lf
+*.pyx text eol=lf
+*.pyi text eol=lf
+
+# Shell スクリプト
+*.sh text eol=lf
+*.bash text eol=lf
+
+# YAML/JSON/設定ファイル
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.ini text eol=lf
+*.cfg text eol=lf
+
+# Markdown/ドキュメント
+*.md text eol=lf
+*.txt text eol=lf
+*.rst text eol=lf
+
+# CSV（改行コードを統一）
+*.csv text eol=lf
+
+# バイナリファイル（将来Git LFSを使う場合のため）
+# 現在は.gitignoreで除外されているが、参考として記載
+
+# 動画ファイル
+*.mp4 binary
+*.avi binary
+*.mov binary
+*.mkv binary
+*.webm binary
+
+# モデルファイル
+*.pth binary
+*.pt binary
+*.safetensors binary
+*.bin binary
+*.ckpt binary
+*.h5 binary
+*.pkl binary
+*.pickle binary
+
+# 画像ファイル
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
+*.bmp binary
+*.ico binary
+*.svg text
+
+# アーカイブ
+*.zip binary
+*.tar binary
+*.gz binary
+*.bz2 binary
+*.7z binary
+*.rar binary
+
+# その他
+*.pdf binary
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary
+
+# Jupyter Notebooks（差分を見やすくする）
+*.ipynb text eol=lf
+
+# Git LFS設定（将来使う場合）
+# 以下をコメント解除してgit lfs installを実行
+# *.mp4 filter=lfs diff=lfs merge=lfs -text
+# *.pth filter=lfs diff=lfs merge=lfs -text
+# *.safetensors filter=lfs diff=lfs merge=lfs -text
+
